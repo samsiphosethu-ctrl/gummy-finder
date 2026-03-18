@@ -1,0 +1,504 @@
+<<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Find Your Mood Gummy</title>
+<style>
+  * {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+  }
+ 
+  body {
+    margin: 0;
+    padding: 0;
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+    background: transparent;
+  }
+ 
+  :root {
+    --green: #1B3A2F;
+    --green-light: #254d3e;
+    --white: #ffffff;
+    --pink: #F2C4CE;
+    --lavender: #C9C0D3;
+    --sage: #B2C9B7;
+    --peach: #F5D5C0;
+    --radius: 14px;
+    --radius-sm: 10px;
+  }
+ 
+  #gummy-finder {
+    background: var(--green);
+    border-radius: var(--radius);
+    padding: 32px 28px 28px;
+    max-width: 520px;
+    margin: 0 auto;
+    color: var(--white);
+    position: relative;
+    overflow: hidden;
+  }
+ 
+  /* Subtle background texture */
+  #gummy-finder::before {
+    content: '';
+    position: absolute;
+    top: -60px;
+    right: -60px;
+    width: 200px;
+    height: 200px;
+    border-radius: 50%;
+    background: rgba(255,255,255,0.04);
+    pointer-events: none;
+  }
+ 
+  #gummy-finder::after {
+    content: '';
+    position: absolute;
+    bottom: -40px;
+    left: -40px;
+    width: 140px;
+    height: 140px;
+    border-radius: 50%;
+    background: rgba(255,255,255,0.03);
+    pointer-events: none;
+  }
+ 
+  .step {
+    display: none;
+    animation: fadeSlideIn 0.35s ease forwards;
+  }
+ 
+  .step.active {
+    display: block;
+  }
+ 
+  @keyframes fadeSlideIn {
+    from { opacity: 0; transform: translateY(12px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+ 
+  .eyebrow {
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--sage);
+    margin-bottom: 10px;
+  }
+ 
+  .question {
+    font-size: 22px;
+    font-weight: 700;
+    line-height: 1.25;
+    color: var(--white);
+    margin-bottom: 22px;
+  }
+ 
+  .options {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+  }
+ 
+  .options.single-col {
+    grid-template-columns: 1fr;
+  }
+ 
+  .option-btn {
+    background: rgba(255,255,255,0.07);
+    border: 1.5px solid rgba(255,255,255,0.12);
+    border-radius: var(--radius-sm);
+    color: var(--white);
+    cursor: pointer;
+    padding: 14px 12px;
+    text-align: left;
+    transition: background 0.18s ease, border-color 0.18s ease, transform 0.12s ease;
+    font-family: inherit;
+    font-size: 14px;
+    font-weight: 500;
+    line-height: 1.3;
+    position: relative;
+    overflow: hidden;
+  }
+ 
+  .option-btn .emoji {
+    display: block;
+    font-size: 22px;
+    margin-bottom: 6px;
+    line-height: 1;
+  }
+ 
+  .option-btn .label {
+    display: block;
+    font-weight: 700;
+    font-size: 14px;
+    color: var(--white);
+  }
+ 
+  .option-btn .sublabel {
+    display: block;
+    font-size: 11px;
+    color: rgba(255,255,255,0.55);
+    margin-top: 2px;
+    font-weight: 400;
+  }
+ 
+  .option-btn:hover {
+    background: rgba(255,255,255,0.13);
+    border-color: rgba(255,255,255,0.28);
+    transform: translateY(-2px);
+  }
+ 
+  .option-btn:active {
+    transform: translateY(0px);
+  }
+ 
+  /* Accent colours per vibe */
+  .option-btn[data-accent="pink"]:hover  { border-color: var(--pink);     background: rgba(242,196,206,0.12); }
+  .option-btn[data-accent="lavender"]:hover { border-color: var(--lavender); background: rgba(201,192,211,0.12); }
+  .option-btn[data-accent="sage"]:hover  { border-color: var(--sage);     background: rgba(178,201,183,0.12); }
+  .option-btn[data-accent="peach"]:hover { border-color: var(--peach);    background: rgba(245,213,192,0.12); }
+ 
+  /* Progress bar */
+  .progress-wrap {
+    margin-bottom: 24px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+ 
+  .progress-bar {
+    flex: 1;
+    height: 3px;
+    background: rgba(255,255,255,0.12);
+    border-radius: 99px;
+    overflow: hidden;
+  }
+ 
+  .progress-fill {
+    height: 100%;
+    background: var(--sage);
+    border-radius: 99px;
+    transition: width 0.4s ease;
+  }
+ 
+  .progress-label {
+    font-size: 11px;
+    color: rgba(255,255,255,0.4);
+    white-space: nowrap;
+    font-weight: 500;
+  }
+ 
+  /* Result card */
+  .result-card {
+    background: rgba(255,255,255,0.07);
+    border: 1.5px solid rgba(255,255,255,0.12);
+    border-radius: var(--radius-sm);
+    padding: 20px 18px;
+    margin-bottom: 16px;
+  }
+ 
+  .result-tag {
+    display: inline-block;
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    padding: 4px 10px;
+    border-radius: 99px;
+    margin-bottom: 12px;
+  }
+ 
+  .result-name {
+    font-size: 18px;
+    font-weight: 700;
+    color: var(--white);
+    margin-bottom: 6px;
+    line-height: 1.2;
+  }
+ 
+  .result-desc {
+    font-size: 13px;
+    color: rgba(255,255,255,0.65);
+    line-height: 1.55;
+  }
+ 
+  .cta-btn {
+    display: block;
+    width: 100%;
+    background: var(--white);
+    color: var(--green);
+    border: none;
+    border-radius: var(--radius-sm);
+    padding: 15px 20px;
+    font-family: inherit;
+    font-size: 15px;
+    font-weight: 700;
+    cursor: pointer;
+    text-align: center;
+    text-decoration: none;
+    transition: opacity 0.18s ease, transform 0.12s ease;
+    margin-bottom: 10px;
+  }
+ 
+  .cta-btn:hover {
+    opacity: 0.92;
+    transform: translateY(-1px);
+  }
+ 
+  .restart-btn {
+    display: block;
+    width: 100%;
+    background: transparent;
+    color: rgba(255,255,255,0.45);
+    border: none;
+    font-family: inherit;
+    font-size: 12px;
+    cursor: pointer;
+    text-align: center;
+    padding: 6px;
+    transition: color 0.18s ease;
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+ 
+  .restart-btn:hover {
+    color: rgba(255,255,255,0.75);
+  }
+ 
+  @media (max-width: 420px) {
+    #gummy-finder {
+      padding: 24px 18px 22px;
+      border-radius: 0;
+    }
+    .question {
+      font-size: 19px;
+    }
+  }
+</style>
+</head>
+<body>
+ 
+<div id="gummy-finder">
+ 
+  <!-- Step 1: Experience -->
+  <div class="step active" id="step-1">
+    <div class="progress-wrap">
+      <div class="progress-bar"><div class="progress-fill" style="width:33%"></div></div>
+      <span class="progress-label">1 of 2</span>
+    </div>
+    <p class="eyebrow">Find your match</p>
+    <h2 class="question">How experienced are you with THC edibles?</h2>
+    <div class="options single-col">
+      <button class="option-btn" data-accent="sage" onclick="selectExperience('new')">
+        <span class="emoji">🌱</span>
+        <span class="label">Brand new</span>
+        <span class="sublabel">First time or just getting started</span>
+      </button>
+      <button class="option-btn" data-accent="lavender" onclick="selectExperience('some')">
+        <span class="emoji">✌️</span>
+        <span class="label">Some experience</span>
+        <span class="sublabel">I've tried edibles a few times</span>
+      </button>
+      <button class="option-btn" data-accent="peach" onclick="selectExperience('pro')">
+        <span class="emoji">🔥</span>
+        <span class="label">Seasoned user</span>
+        <span class="sublabel">Regular cannabis user, high tolerance</span>
+      </button>
+    </div>
+  </div>
+ 
+  <!-- Step 2: Vibe -->
+  <div class="step" id="step-2">
+    <div class="progress-wrap">
+      <div class="progress-bar"><div class="progress-fill" style="width:66%"></div></div>
+      <span class="progress-label">2 of 2</span>
+    </div>
+    <p class="eyebrow">Almost there</p>
+    <h2 class="question">What vibe are you going for?</h2>
+    <div class="options">
+      <button class="option-btn" data-accent="lavender" onclick="selectVibe('chill')">
+        <span class="emoji">😌</span>
+        <span class="label">Chill</span>
+        <span class="sublabel">Relax & unwind</span>
+      </button>
+      <button class="option-btn" data-accent="pink" onclick="selectVibe('sleep')">
+        <span class="emoji">😴</span>
+        <span class="label">Sleep</span>
+        <span class="sublabel">Rest & recover</span>
+      </button>
+      <button class="option-btn" data-accent="peach" onclick="selectVibe('happy')">
+        <span class="emoji">✨</span>
+        <span class="label">Happy</span>
+        <span class="sublabel">Uplift & enjoy</span>
+      </button>
+      <button class="option-btn" data-accent="sage" onclick="selectVibe('creative')">
+        <span class="emoji">🎨</span>
+        <span class="label">Creative</span>
+        <span class="sublabel">Focus & flow</span>
+      </button>
+    </div>
+  </div>
+ 
+  <!-- Step 3: Result -->
+  <div class="step" id="step-3">
+    <div class="progress-wrap">
+      <div class="progress-bar"><div class="progress-fill" style="width:100%"></div></div>
+      <span class="progress-label">Done!</span>
+    </div>
+    <p class="eyebrow">Your match</p>
+    <h2 class="question" id="result-headline"></h2>
+    <div class="result-card">
+      <span class="result-tag" id="result-tag"></span>
+      <p class="result-name" id="result-name"></p>
+      <p class="result-desc" id="result-desc"></p>
+    </div>
+    <a class="cta-btn" id="result-link" href="https://mood.com/shop/product-category/edibles" target="_blank">Shop this gummy →</a>
+    <button class="restart-btn" onclick="restart()">Start over</button>
+  </div>
+ 
+</div>
+ 
+<script>
+  var experience = null;
+ 
+  var results = {
+    new: {
+      chill: {
+        headline: "Start easy. Stay comfortable.",
+        tag: "Mild · Classic",
+        tagColor: "#B2C9B7",
+        name: "Micro-Dose Delta-9 THC Gummies",
+        desc: "Perfect for first-timers. A gentle 5mg dose you can control easily — start with half and go from there.",
+        link: "https://mood.com/shop/product-category/edibles"
+      },
+      sleep: {
+        headline: "Wind down without overdoing it.",
+        tag: "Mild · Sleepy",
+        tagColor: "#C9C0D3",
+        name: "Sleep Gummies - Melatonin Free",
+        desc: "A soft, sleep-friendly blend without melatonin. Great for new users who want to ease into a restful night.",
+        link: "https://mood.com/shop/product-category/edibles"
+      },
+      happy: {
+        headline: "Good vibes, gently.",
+        tag: "Mild · Energised",
+        tagColor: "#F5D5C0",
+        name: "Morning Delta 9 THC Gummies",
+        desc: "A light, uplifting blend built for daytime positivity. Approachable for newer users who want a mood boost.",
+        link: "https://mood.com/shop/product-category/edibles"
+      },
+      creative: {
+        headline: "A little spark to get you going.",
+        tag: "Mild · Classic",
+        tagColor: "#B2C9B7",
+        name: "15mg Delta 9 THC Gummies",
+        desc: "A reliable, classic dose that opens the door to a focused, curious headspace — without going overboard.",
+        link: "https://mood.com/shop/product-category/edibles"
+      }
+    },
+    some: {
+      chill: {
+        headline: "Deep chill. No fuss.",
+        tag: "Medium · Chill",
+        tagColor: "#C9C0D3",
+        name: "Chillout 25mg Delta 8 THC Gummies",
+        desc: "Delta-8 delivers a smooth, laid-back experience. Ideal for users who know their limits and want a genuine unwind.",
+        link: "https://mood.com/shop/product-category/edibles"
+      },
+      sleep: {
+        headline: "Your best night's sleep yet.",
+        tag: "High · Sleepy",
+        tagColor: "#C9C0D3",
+        name: "Sleep Gummies",
+        desc: "A fan-favourite blend of Delta-9 THC, broad-spectrum CBD, and CBN designed to ease you into a deep, restful sleep.",
+        link: "https://mood.com/shop/product-category/edibles"
+      },
+      happy: {
+        headline: "Turn the dial up on a good time.",
+        tag: "High · Happy",
+        tagColor: "#F2C4CE",
+        name: "Epic Euphoria THC Gummies",
+        desc: "Built for those who know what they like — a euphoric, social experience for users ready to step it up.",
+        link: "https://mood.com/shop/product-category/edibles"
+      },
+      creative: {
+        headline: "Flow state incoming.",
+        tag: "High · Creative",
+        tagColor: "#B2C9B7",
+        name: "Mind Magic THC Gummies",
+        desc: "Crafted for the curious. A creative, cerebral blend for users who want to tap into imagination and focus.",
+        link: "https://mood.com/shop/product-category/edibles"
+      }
+    },
+    pro: {
+      chill: {
+        headline: "Maximum chill for maximum tolerance.",
+        tag: "High · Classic",
+        tagColor: "#C9C0D3",
+        name: "50mg Delta 8 Gummies",
+        desc: "A heavy-hitting Delta-8 dose for seasoned users who need something substantial to feel the effects they're after.",
+        link: "https://mood.com/shop/product-category/edibles"
+      },
+      sleep: {
+        headline: "Knock yourself out — properly.",
+        tag: "High · Sleepy",
+        tagColor: "#C9C0D3",
+        name: "Morning + Sleep Gummies Bundle",
+        desc: "Start strong, finish rested. This bundle pairs a daytime gummy with a powerful sleep blend — best of both.",
+        link: "https://mood.com/shop/product-category/edibles"
+      },
+      happy: {
+        headline: "Go big on the good vibes.",
+        tag: "High · Happy",
+        tagColor: "#F5D5C0",
+        name: "30mg Delta-9 THC Gummies",
+        desc: "A strong, classic Delta-9 dose for experienced users chasing a powerful, feel-good experience.",
+        link: "https://mood.com/shop/product-category/edibles"
+      },
+      creative: {
+        headline: "Fast, focused, and full-on.",
+        tag: "High · Classic",
+        tagColor: "#B2C9B7",
+        name: "Hero Dose Rapid Onset THC Gummies",
+        desc: "Rapid onset, high potency. For pros who want the effects to kick in quickly and go the distance.",
+        link: "https://mood.com/shop/product-category/edibles"
+      }
+    }
+  };
+ 
+  function selectExperience(val) {
+    experience = val;
+    showStep('step-2');
+  }
+ 
+  function selectVibe(val) {
+    var r = results[experience][val];
+    document.getElementById('result-headline').textContent = r.headline;
+    document.getElementById('result-tag').textContent = r.tag;
+    document.getElementById('result-tag').style.background = r.tagColor + '22';
+    document.getElementById('result-tag').style.color = r.tagColor;
+    document.getElementById('result-tag').style.border = '1px solid ' + r.tagColor + '55';
+    document.getElementById('result-name').textContent = r.name;
+    document.getElementById('result-desc').textContent = r.desc;
+    document.getElementById('result-link').href = r.link;
+    showStep('step-3');
+  }
+ 
+  function showStep(id) {
+    var steps = document.querySelectorAll('.step');
+    steps.forEach(function(s) { s.classList.remove('active'); });
+    document.getElementById(id).classList.add('active');
+  }
+ 
+  function restart() {
+    experience = null;
+    showStep('step-1');
+  }
+</script>
+ 
+</body>
+</html>
